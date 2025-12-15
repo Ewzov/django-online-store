@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} | TechStore{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6">
+    <nav class="flex items-center space-x-2 text-sm text-gray-600">
+        <a href="{% url 'shop:home' %}" class="hover:text-blue-600">Главная</a>
+        <span>/</span>
+        <a href="{% url 'shop:product_list_by_category' product.category.slug %}" 
+           class="hover:text-blue-600">{{ product.category.name }}</a>
+        <span>/</span>
+        <span class="text-gray-800 font-medium">{{ product.name|truncatechars:30 }}</span>
+    </nav>
+</div>
+
+<div class="container mx-auto px-4 py-8">
+    <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="p-8">
+                <div class="relative">
+                    {% if product.image %}
+                    <div class="rounded-2xl overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200">
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                             class="w-full h-auto object-cover">
+                    </div>
+                    {% else %}
+                    <div class="rounded-2xl bg-gradient-to-br from-gray-100 to-gray-200 h-96 
+                                flex items-center justify-center">
+                        <svg class="w-32 h-32 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" 
+                                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="absolute top-4 left-4">
+                        {% if product.stock > 0 %}
+                        <span class="px-4 py-2 bg-green-500 text-white font-semibold rounded-full shadow-lg">
+                            В наличии ({{ product.stock }} шт.)
+                        </span>
+                        {% else %}
+                        <span class="px-4 py-2 bg-red-500 text-white font-semibold rounded-full shadow-lg">
+                            Нет в наличии
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-8 lg:p-12">
+                <div class="mb-4">
+                    <a href="{% url 'shop:product_list_by_category' product.category.slug %}" 
+                       class="text-sm font-medium text-blue-600 hover:text-blue-800">
+                        {{ product.category.name }}
+                    </a>
+                </div>
+
+                <h1 class="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
+                    {{ product.name }}
+                </h1>
+
+                <div class="flex items-center space-x-4 mb-6">
+                    <span class="text-4xl font-bold text-blue-600">{{ product.price }} ₽</span>
+                    {% if product.created_at > now|date:"Y-m-d"|add:"-30 days" %}
+                    <span class="px-3 py-1 bg-yellow-100 text-yellow-800 text-sm font-semibold rounded-full">
+                        Новинка
+                    </span>
+                    {% endif %}
+                </div>
+
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Описание</h3>
+                    <div class="text-gray-600 leading-relaxed">
+                        {{ product.description|linebreaks }}
+                    </div>
+                </div>
+
+                {% if product.stock > 0 %}
+                <div class="space-y-4">
+                    <div class="flex space-x-4">
+                        <button onclick="addToCart({{ product.id }})" 
+                                class="flex-1 btn-primary py-4 rounded-xl font-semibold text-lg
+                                       flex items-center justify-center space-x-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                      d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            </svg>
+                            <span>Добавить в корзину</span>
+                        </button>
+                    </div>
+                    
+                    <a href="{% url 'shop:order_create' %}" 
+                       class="block w-full text-center bg-gradient-to-r from-green-500 to-emerald-600 
+                              text-white py-4 rounded-xl font-semibold text-lg hover:shadow-lg 
+                              transform hover:-translate-y-1 transition-all duration-300">
+                        Купить сейчас
+                    </a>
+                </div>
+                {% else %}
+                <div class="p-6 bg-gray-50 rounded-xl border border-gray-200">
+                    <p class="text-gray-600 text-center mb-4">
+                        Этот товар временно отсутствует на складе
+                    </p>
+                    <button disabled 
+                            class="w-full bg-gray-300 text-gray-500 py-4 rounded-xl font-semibold 
+                                   text-lg cursor-not-allowed">
+                        Нет в наличии
+                    </button>
+                </div>
+                {% endif %}
+
+                <div class="mt-8 pt-8 border-t border-gray-200">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="flex items-center space-x-3">
+                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                      d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span class="text-gray-600">Гарантия 12 месяцев</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                      d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span class="text-gray-600">Быстрая доставка</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if related_products %}
+<div class="container mx-auto px-4 py-16">
+    <h2 class="text-3xl font-bold text-gray-800 mb-8">Похожие товары</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {% for related in related_products %}
+        <a href="{% url 'shop:product_detail' related.slug %}" 
+           class="card-hover bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="h-48 bg-gradient-to-br from-gray-100 to-gray-200">
+                {% if related.image %}
+                <img src="{{ related.image.url }}" alt="{{ related.name }}" 
+                     class="w-full h-full object-cover">
+                {% endif %}
+            </div>
+            <div class="p-4">
+                <h3 class="font-semibold text-gray-800 mb-2 line-clamp-1">{{ related.name }}</h3>
+                <p class="text-lg font-bold text-blue-600">{{ related.price }} ₽</p>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="container mx-auto px-4 pb-16">
+    <a href="{% url 'shop:product_list_by_category' product.category.slug %}" 
+       class="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Вернуться к товарам категории "{{ product.category.name }}"
+    </a>
+</div>
+
+<script>
+function addToCart(productId) {
+    fetch(`/cart/add/${productId}/`, {
+        method: 'GET',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => {
+        if (response.ok) {
+            return response.json();
+        }
+        throw new Error('Network response was not ok.');
+    })
+    .then(data => {
+        if (data.success) {
+            showNotification('Товар добавлен в корзину!', 'success');
+            
+            updateCartCount(1);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Ошибка при добавлении товара', 'error');
+    });
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 transform transition-all duration-300 ${
+        type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+    }`;
+    notification.innerHTML = `
+        <div class="flex items-center space-x-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span>${message}</span>
+        </div>
+    `;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.transform = 'translateX(100%)';
+        setTimeout(() => {
+            notification.remove();
+        }, 300);
+    }, 3000);
+}
+
+function updateCartCount(increment = 0) {
+    const cartCountElement = document.querySelector('.bg-red-500');
+    if (cartCountElement) {
+        const currentCount = parseInt(cartCountElement.textContent) || 0;
+        cartCountElement.textContent = currentCount + increment;
+    } else {
+        const cartLink = document.querySelector('a[href*="cart"]');
+        if (cartLink) {
+            const countSpan = document.createElement('span');
+            countSpan.className = 'absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center';
+            countSpan.textContent = increment;
+            cartLink.appendChild(countSpan);
+        }
+    }
+}
+</script>
+{% endblock %}

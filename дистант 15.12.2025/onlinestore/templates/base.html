@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}TechStore | Интернет-магазин{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              inter: ["Inter", "sans-serif"],
+            },
+            colors: {
+              primary: {
+                50: "#eff6ff",
+                100: "#dbeafe",
+                200: "#bfdbfe",
+                300: "#93c5fd",
+                400: "#60a5fa",
+                500: "#3b82f6",
+                600: "#2563eb",
+                700: "#1d4ed8",
+                800: "#1e40af",
+                900: "#1e3a8a",
+              },
+              secondary: {
+                50: "#f8fafc",
+                100: "#f1f5f9",
+                200: "#e2e8f0",
+                300: "#cbd5e1",
+                400: "#94a3b8",
+                500: "#64748b",
+                600: "#475569",
+                700: "#334155",
+                800: "#1e293b",
+                900: "#0f172a",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .gradient-bg {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+          0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        color: white;
+        transition: all 0.3s ease;
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3);
+      }
+      .nav-link {
+        position: relative;
+      }
+      .nav-link::after {
+        content: "";
+        position: absolute;
+        width: 0;
+        height: 2px;
+        bottom: -4px;
+        left: 0;
+        background-color: #3b82f6;
+        transition: width 0.3s ease;
+      }
+      .nav-link:hover::after {
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body class="font-inter bg-gray-50">
+    <header class="sticky top-0 z-50 bg-white shadow-lg">
+      <div class="container mx-auto px-4">
+        <div class="flex items-center justify-between h-16">
+          <a href="{% url 'shop:home' %}" class="flex items-center space-x-2">
+            <div
+              class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center"
+            >
+              <span class="text-white font-bold text-xl">TS</span>
+            </div>
+            <span
+              class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent"
+            >
+              TechStore
+            </span>
+          </a>
+
+          <nav class="hidden md:flex items-center space-x-8">
+            <a
+              href="{% url 'shop:home' %}"
+              class="nav-link text-gray-700 hover:text-blue-600 font-medium"
+            >
+              Главная
+            </a>
+            {% for category in categories|slice:":5" %}
+            <a
+              href="{% url 'shop:product_list_by_category' category.slug %}"
+              class="nav-link text-gray-700 hover:text-blue-600 font-medium"
+            >
+              {{ category.name }}
+            </a>
+            {% endfor %} {% if categories|length > 5 %}
+            <div class="relative group">
+              <button
+                class="nav-link text-gray-700 hover:text-blue-600 font-medium flex items-center"
+              >
+                Еще
+                <svg
+                  class="w-4 h-4 ml-1"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </button>
+              <div
+                class="absolute hidden group-hover:block bg-white shadow-xl rounded-lg mt-2 py-2 w-48"
+              >
+                {% for category in categories|slice:"5:" %}
+                <a
+                  href="{% url 'shop:product_list_by_category' category.slug %}"
+                  class="block px-4 py-2 text-gray-700 hover:bg-blue-50 hover:text-blue-600"
+                >
+                  {{ category.name }}
+                </a>
+                {% endfor %}
+              </div>
+            </div>
+            {% endif %}
+          </nav>
+
+<div class="flex items-center space-x-6">
+    <!-- Cart -->
+    <a href="{% url 'shop:cart_detail' %}" class="relative p-2 rounded-lg hover:bg-gray-100">
+        <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                  d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+        </svg>
+        {% if cart|length > 0 %}
+        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+            {{ cart|length }}
+        </span>
+        {% endif %}
+    </a>
+
+    <!-- User Menu -->
+    {% if user.is_authenticated %}
+    <div class="relative group">
+        <button class="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100">
+            <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
+                <span class="text-white font-medium text-sm">
+                    {{ user.username|slice:":1"|upper }}
+                </span>
+            </div>
+            <span class="hidden md:block text-gray-700 font-medium">
+                {% if user.first_name %}{{ user.first_name }}{% else %}{{ user.username }}{% endif %}
+            </span>
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+        </button>
+        <div class="absolute right-0 mt-2 hidden group-hover:block bg-white shadow-xl rounded-lg w-48 py-2 z-10">
+            <div class="px-4 py-2 border-b border-gray-100">
+                <p class="text-sm font-medium text-gray-800">
+                    {% if user.first_name %}{{ user.first_name }} {{ user.last_name }}{% else %}{{ user.username }}{% endif %}
+                </p>
+                <p class="text-xs text-gray-500 truncate">{{ user.email }}</p>
+            </div>
+            <a href="{% url 'shop:order_list' %}" class="flex items-center px-4 py-2 text-gray-700 hover:bg-blue-50">
+                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                </svg>
+                Мои заказы
+            </a>
+            <form method="post" action="{% url 'shop:logout' %}" class="block">
+                {% csrf_token %}
+                <button type="submit" class="w-full text-left flex items-center px-4 py-2 text-gray-700 hover:bg-blue-50">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                              d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                    </svg>
+                    Выйти
+                </button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="flex items-center space-x-4">
+        <a href="{% url 'shop:login' %}" class="text-gray-700 hover:text-blue-600 font-medium">
+            Войти
+        </a>
+        <a href="{% url 'shop:register' %}" class="btn-primary px-6 py-2 rounded-lg font-medium">
+            Регистрация
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+          <button
+            id="mobile-menu-button"
+            class="md:hidden p-2 rounded-lg hover:bg-gray-100"
+          >
+            <svg
+              class="w-6 h-6 text-gray-700"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 6h16M4 12h16M4 18h16"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <div id="mobile-menu" class="md:hidden hidden py-4 border-t">
+          <div class="space-y-3">
+            <a
+              href="{% url 'shop:home' %}"
+              class="block py-2 text-gray-700 hover:text-blue-600 font-medium"
+            >
+              Главная
+            </a>
+            {% for category in categories %}
+            <a
+              href="{% url 'shop:product_list_by_category' category.slug %}"
+              class="block py-2 text-gray-700 hover:text-blue-600 font-medium"
+            >
+              {{ category.name }}
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </header>
+{% if messages %}
+<div class="container mx-auto px-4">
+    {% for message in messages %}
+    <div class="mb-4 p-4 rounded-lg {{ message.tags }}">
+        <div class="flex items-center justify-between">
+            <p>{{ message }}</p>
+            <button onclick="this.parentElement.parentElement.remove()" 
+                    class="text-gray-500 hover:text-gray-700">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+    <main class="min-h-screen">{% block content %}{% endblock %}</main>
+
+    <footer class="bg-gradient-to-r from-gray-900 to-gray-800 text-white mt-20">
+      <div class="container mx-auto px-4 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div>
+            <div class="flex items-center space-x-2 mb-4">
+              <div
+                class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center"
+              >
+                <span class="text-white font-bold text-xl">TS</span>
+              </div>
+              <span class="text-2xl font-bold">TechStore</span>
+            </div>
+            <p class="text-gray-400">
+              Лучший интернет-магазин электроники и цифровых товаров.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-semibold mb-4">Категории</h3>
+            <ul class="space-y-2">
+              {% for category in categories|slice:":5" %}
+              <li>
+                <a
+                  href="{% url 'shop:product_list_by_category' category.slug %}"
+                  class="text-gray-400 hover:text-white"
+                >
+                  {{ category.name }}
+                </a>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="text-lg font-semibold mb-4">Контакты</h3>
+            <ul class="space-y-2 text-gray-400">
+              <li>Телефон: +7 (999) 123-45-67</li>
+              <li>Email: info@techstore.ru</li>
+              <li>Адрес: г. Альметьевск, ул. мира, 10</li>
+            </ul>
+          </div>
+        </div>
+
+        <div
+          class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400"
+        >
+          <p>Эвелина</p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      document
+        .getElementById("mobile-menu-button")
+        .addEventListener("click", function () {
+          const menu = document.getElementById("mobile-menu");
+          menu.classList.toggle("hidden");
+        });
+
+      document.addEventListener("click", function (event) {
+        const menu = document.getElementById("mobile-menu");
+        const button = document.getElementById("mobile-menu-button");
+
+        if (!menu.contains(event.target) && !button.contains(event.target)) {
+          menu.classList.add("hidden");
+        }
+      });
+    </script>
+  </body>
+</html>

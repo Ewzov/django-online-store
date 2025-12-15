@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block title %}Корзина | TechStore{% endblock %}
+
+{% block content %}
+<div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white">
+    <div class="container mx-auto px-4 py-12">
+        <div class="max-w-3xl">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4">Корзина покупок</h1>
+            <p class="text-blue-100 text-lg">
+                {% if cart %}
+                В вашей корзине {{ cart|length }} товар{{ cart|length|pluralize:"ов" }}
+                {% else %}
+                Ваша корзина пуста
+                {% endif %}
+            </p>
+        </div>
+    </div>
+</div>
+
+{% if cart %}
+<div class="container mx-auto px-4 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2">
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                <div class="border-b border-gray-200">
+                    <div class="p-6">
+                        <h2 class="text-2xl font-bold text-gray-800">Ваши товары</h2>
+                    </div>
+                </div>
+
+                <div class="divide-y divide-gray-100">
+                    {% for item in cart %}
+                    {% with product=item.product %}
+                    <div class="p-6">
+                        <div class="flex flex-col sm:flex-row gap-6">
+                            <div class="w-full sm:w-32 h-32 rounded-lg bg-gradient-to-br from-gray-100 to-gray-200 
+                                        flex-shrink-0 overflow-hidden">
+                                {% if product.image %}
+                                <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                                     class="w-full h-full object-cover">
+                                {% else %}
+                                <div class="w-full h-full flex items-center justify-center">
+                                    <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" 
+                                              d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    </svg>
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="flex-grow">
+                                <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between">
+                                    <div class="mb-4 lg:mb-0">
+                                        <a href="{% url 'shop:product_detail' product.slug %}" 
+                                           class="text-lg font-semibold text-gray-800 hover:text-blue-600 mb-2 block">
+                                            {{ product.name }}
+                                        </a>
+                                        <p class="text-gray-600 text-sm mb-2">
+                                            {{ product.category.name }}
+                                        </p>
+                                        <p class="text-2xl font-bold text-blue-600">
+                                            {{ item.price }} ₽
+                                        </p>
+                                    </div>
+
+                                    <div class="flex items-center space-x-4">
+                                        <form method="post" action="{% url 'shop:cart_detail' %}" 
+                                              class="flex items-center space-x-3">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="product_id" value="{{ product.id }}">
+                                            <div class="flex items-center border border-gray-300 rounded-lg">
+                                                <button type="button" 
+                                                        onclick="updateQuantity({{ product.id }}, -1)"
+                                                        class="px-3 py-2 text-gray-600 hover:text-blue-600">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/>
+                                                    </svg>
+                                                </button>
+                                                <input type="number" name="quantity" value="{{ item.quantity }}" 
+                                                       min="1" max="{{ product.stock }}"
+                                                       id="quantity-{{ product.id }}"
+                                                       class="w-16 text-center border-0 focus:ring-0 bg-transparent">
+                                                <button type="button" 
+                                                        onclick="updateQuantity({{ product.id }}, 1)"
+                                                        class="px-3 py-2 text-gray-600 hover:text-blue-600">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                            <button type="submit" name="action" value="update" 
+                                                    class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 
+                                                           text-sm font-medium">
+                                                Обновить
+                                            </button>
+                                        </form>
+
+                                        <form method="post" action="{% url 'shop:cart_detail' %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="product_id" value="{{ product.id }}">
+                                            <button type="submit" name="action" value="remove" 
+                                                    class="p-2 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+
+                                {% if item.quantity > product.stock %}
+                                <div class="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                                    <p class="text-sm text-red-600">
+                                        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.698-.833-2.464 0L4.346 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+                                        </svg>
+                                        На складе осталось только {{ product.stock }} шт.
+                                    </p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endwith %}
+                    {% endfor %}
+                </div>
+
+                <div class="p-6 border-t border-gray-200">
+                    <div class="flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
+                        <a href="{% url 'shop:home' %}" 
+                           class="px-8 py-3 border-2 border-blue-600 text-blue-600 rounded-lg 
+                                  font-semibold hover:bg-blue-50 transition-colors">
+                            <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                            </svg>
+                            Продолжить покупки
+                        </a>
+                        
+                        <form method="post" action="{% url 'shop:cart_detail' %}">
+                            {% csrf_token %}
+                            <button type="submit" name="action" value="clear" 
+                                    onclick="return confirm('Очистить всю корзину?')"
+                                    class="px-8 py-3 border-2 border-red-600 text-red-600 rounded-lg 
+                                           font-semibold hover:bg-red-50 transition-colors">
+                                Очистить корзину
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-2xl shadow-lg sticky top-24">
+                <div class="p-6 border-b border-gray-200">
+                    <h2 class="text-2xl font-bold text-gray-800">Сводка заказа</h2>
+                </div>
+
+                <div class="p-6">
+                    <div class="space-y-4 mb-6">
+                        <div class="flex justify-between text-gray-600">
+                            <span>Товары ({{ cart|length }})</span>
+                            <span>{{ cart.get_total_price }} ₽</span>
+                        </div>
+                        
+                        <div class="flex justify-between text-gray-600">
+                            <span>Доставка</span>
+                            <span class="text-green-600">Бесплатно</span>
+                        </div>
+                        
+                        <div class="pt-4 border-t border-gray-200">
+                            <div class="flex justify-between text-lg font-semibold">
+                                <span>Итого</span>
+                                <span class="text-2xl text-blue-600">{{ cart.get_total_price }} ₽</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Промокод</label>
+                        <div class="flex space-x-2">
+                            <input type="text" placeholder="Введите промокод" 
+                                   class="flex-grow px-4 py-3 border border-gray-300 rounded-lg 
+                                          focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <button type="button" 
+                                    class="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg 
+                                           font-medium hover:bg-gray-200 transition-colors">
+                                Применить
+                            </button>
+                        </div>
+                    </div>
+
+                    <a href="{% url 'shop:order_create' %}" 
+                       class="block w-full btn-primary py-4 rounded-lg font-semibold text-lg text-center
+                              transform hover:-translate-y-1 transition-all duration-300">
+                        Оформить заказ
+                    </a>
+
+                    <div class="mt-6 pt-6 border-t border-gray-200">
+                        <div class="flex items-center space-x-3 text-sm text-gray-600">
+                            <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                      d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                            </svg>
+                            <span>Безопасная оплата • Гарантия возврата</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-gray-50 py-16">
+    <div class="container mx-auto px-4">
+        <h2 class="text-3xl font-bold text-gray-800 mb-8 text-center">Вам может понравиться</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for product in recommended_products|slice:":4" %}
+            <div class="card-hover bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="h-48 bg-gradient-to-br from-gray-100 to-gray-200">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                         class="w-full h-full object-cover">
+                    {% endif %}
+                </div>
+                <div class="p-4">
+                    <h3 class="font-semibold text-gray-800 mb-2 line-clamp-1">{{ product.name }}</h3>
+                    <p class="text-lg font-bold text-blue-600 mb-4">{{ product.price }} ₽</p>
+                    <div class="flex space-x-2">
+                        <a href="{% url 'shop:product_detail' product.slug %}" 
+                           class="flex-1 text-center text-sm bg-gray-100 text-gray-700 py-2 rounded-lg 
+                                  font-medium hover:bg-gray-200">
+                            Подробнее
+                        </a>
+                        <a href="{% url 'shop:cart_add' product.id %}" 
+                           class="flex-1 text-center text-sm btn-primary py-2 rounded-lg font-medium">
+                            В корзину
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="container mx-auto px-4 py-16">
+    <div class="max-w-md mx-auto text-center">
+        <div class="w-32 h-32 mx-auto mb-8 bg-gradient-to-br from-gray-100 to-gray-200 
+                    rounded-full flex items-center justify-center">
+            <svg class="w-20 h-20 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" 
+                      d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+        </div>
+        
+        <h2 class="text-3xl font-bold text-gray-800 mb-4">Ваша корзина пуста</h2>
+        
+        <p class="text-gray-600 mb-8">
+            Похоже, вы еще не добавили товары в корзину. 
+            Исследуйте наш каталог и найдите то, что вам понравится!
+        </p>
+        
+        <div class="space-y-4">
+            <a href="{% url 'shop:home' %}" 
+               class="block w-full btn-primary py-4 rounded-lg font-semibold text-lg">
+                Начать покупки
+            </a>
+            
+            <a href="{% url 'shop:product_list_by_category' categories.0.slug %}" 
+               class="block w-full border-2 border-blue-600 text-blue-600 py-4 rounded-lg 
+                      font-semibold text-lg hover:bg-blue-50 transition-colors">
+                Популярные товары
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+function updateQuantity(productId, change) {
+    const input = document.getElementById(`quantity-${productId}`);
+    let quantity = parseInt(input.value) + change;
+    
+    quantity = Math.max(1, quantity);
+    
+    const maxStock = parseInt(input.getAttribute('max'));
+    quantity = Math.min(quantity, maxStock);
+    
+    input.value = quantity;
+}
+
+document.querySelectorAll('input[name="quantity"]').forEach(input => {
+    input.addEventListener('blur', function() {
+        if (this.value !== this.defaultValue) {
+            this.closest('form').querySelector('button[type="submit"]').click();
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}TechStore | Главная страница{% endblock %}
+
+{% block content %}
+<section class="relative gradient-bg text-white overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-b from-black/40 to-transparent"></div>
+    <div class="container mx-auto px-4 py-32 relative z-10">
+        <div class="max-w-3xl mx-auto text-center">
+            <h1 class="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+                Технологии будущего
+                <span class="block text-yellow-300 drop-shadow-lg">уже сегодня</span>
+            </h1>
+            <p class="text-xl text-white mb-10 font-medium drop-shadow-md">
+                Откройте для себя мир инноваций с нашими последними гаджетами и устройствами.
+                Качество, которое вы заслуживаете.
+            </p>
+            <a href="#categories" class="inline-block bg-white text-blue-700 px-8 py-4 rounded-lg font-semibold 
+               hover:bg-gray-100 transform hover:-translate-y-1 transition-all duration-300 shadow-lg 
+               shadow-blue-900/30">
+                Начать покупки
+            </a>
+        </div>
+    </div>
+    
+    <div class="absolute bottom-0 left-0 right-0 z-0">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320" class="w-full h-32 md:h-40 lg:h-48 absolute bottom-0 opacity-50">
+            <path fill="#ffffff" d="M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,197.3C672,192,768,160,864,154.7C960,149,1056,171,1152,176C1248,181,1344,171,1392,165.3L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+        </svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320" class="w-full h-40 md:h-48 lg:h-56 absolute bottom-0 opacity-70">
+            <path fill="#ffffff" d="M0,192L48,197.3C96,203,192,213,288,229.3C384,245,480,267,576,250.7C672,235,768,181,864,181.3C960,181,1056,235,1152,234.7C1248,235,1344,181,1392,154.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+        </svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320" class="w-full h-48 md:h-56 lg:h-64 absolute bottom-0">
+            <path fill="#ffffff" d="M0,288L48,272C96,256,192,224,288,197.3C384,171,480,149,576,165.3C672,181,768,235,864,250.7C960,267,1056,245,1152,250.7C1248,256,1344,288,1392,304L1440,320L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+        </svg>
+    </div>
+</section>
+
+<section id="categories" class="py-16">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Категории товаров</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">
+                Исследуйте наш широкий ассортимент товаров в различных категориях
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {% for category in categories %}
+            <a href="{% url 'shop:product_list_by_category' category.slug %}" 
+               class="card-hover bg-white rounded-2xl shadow-lg overflow-hidden group">
+                <div class="p-6">
+                    <div class="w-16 h-16 gradient-bg rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">{{ category.name }}</h3>
+                    <p class="text-gray-600">Лучшие товары в категории</p>
+                    <div class="mt-4 flex items-center text-blue-600 font-medium">
+                        <span>Смотреть товары</span>
+                        <svg class="w-5 h-5 ml-2 transform group-hover:translate-x-2 transition-transform" 
+                             fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                  d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                        </svg>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="py-16 bg-gray-50">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Новые поступления</h2>
+            <p class="text-gray-600 max-w-2xl mx-auto">
+                Самые свежие и инновационные товары в нашем магазине
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            {% for product in new_products %}
+            <div class="card-hover bg-white rounded-2xl shadow-lg overflow-hidden">
+                <div class="relative h-56 bg-gradient-to-br from-gray-100 to-gray-200">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                         class="w-full h-full object-cover">
+                    {% else %}
+                    <div class="w-full h-full flex items-center justify-center">
+                        <svg class="w-20 h-20 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" 
+                                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    {% endif %}
+                    {% if product.stock > 0 %}
+                    <div class="absolute top-4 right-4">
+                        <span class="px-3 py-1 bg-green-500 text-white text-xs font-semibold rounded-full">
+                            В наличии
+                        </span>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="p-6">
+                    <div class="flex justify-between items-start mb-2">
+                        <h3 class="text-lg font-semibold text-gray-800 line-clamp-1">{{ product.name }}</h3>
+                        <span class="text-2xl font-bold text-blue-600">{{ product.price }} ₽</span>
+                    </div>
+                    
+                    <p class="text-gray-600 text-sm mb-4 line-clamp-2">{{ product.description }}</p>
+                    
+                    <div class="flex space-x-3">
+                        <a href="{% url 'shop:product_detail' product.slug %}" 
+                           class="flex-1 text-center bg-gray-100 text-gray-700 py-3 rounded-lg font-medium 
+                                  hover:bg-gray-200 transition-colors">
+                            Подробнее
+                        </a>
+                        <a href="{% url 'shop:cart_add' product.id %}" 
+                           class="flex-1 text-center btn-primary py-3 rounded-lg font-medium">
+                            В корзину
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-12">
+            <a href="{% url 'shop:product_list_by_category' categories.0.slug %}" 
+               class="inline-flex items-center px-8 py-3 border-2 border-blue-600 text-blue-600 
+                      rounded-lg font-semibold hover:bg-blue-50 transition-colors">
+                <span>Показать все товары</span>
+                <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                          d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="py-16">
+    <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="text-center p-8 rounded-2xl bg-gradient-to-br from-blue-50 to-purple-50">
+                <div class="w-16 h-16 gradient-bg rounded-xl flex items-center justify-center mx-auto mb-6">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                              d="M5 13l4 4L19 7"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">Гарантия качества</h3>
+                <p class="text-gray-600">Все товары проходят тщательную проверку перед отправкой</p>
+            </div>
+
+            <div class="text-center p-8 rounded-2xl bg-gradient-to-br from-green-50 to-blue-50">
+                <div class="w-16 h-16 gradient-bg rounded-xl flex items-center justify-center mx-auto mb-6">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">Быстрая доставка</h3>
+                <p class="text-gray-600">Доставляем заказы по всей России за 1-3 рабочих дня</p>
+            </div>
+
+            <div class="text-center p-8 rounded-2xl bg-gradient-to-br from-purple-50 to-pink-50">
+                <div class="w-16 h-16 gradient-bg rounded-xl flex items-center justify-center mx-auto mb-6">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                              d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">Безопасная оплата</h3>
+                <p class="text-gray-600">Принимаем все виды платежей с гарантией безопасности</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
